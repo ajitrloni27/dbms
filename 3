@@ -1,0 +1,143 @@
+
+CREATE DATABASE HospitalDB;
+
+USE HospitalDB;
+
+CREATE TABLE Patients (
+    PatientID INT PRIMARY KEY,
+    Name VARCHAR(50) NOT NULL,
+    Gender VARCHAR(10) NOT NULL,
+    Age INT NOT NULL,
+    Phone VARCHAR(15) NOT NULL
+);
+
+CREATE TABLE Doctors (
+    DoctorID INT PRIMARY KEY,
+    Name VARCHAR(50) NOT NULL,
+    Specialty VARCHAR(50) NOT NULL,
+    Phone VARCHAR(15) NOT NULL
+);
+
+CREATE TABLE Appointments (
+    AppointmentID INT PRIMARY KEY,
+    PatientID INT NOT NULL,
+    DoctorID INT NOT NULL,
+    AppointmentDate DATE NOT NULL,
+    Status VARCHAR(30) NOT NULL,
+    FOREIGN KEY (PatientID) REFERENCES Patients(PatientID),
+    FOREIGN KEY (DoctorID) REFERENCES Doctors(DoctorID)
+);
+
+CREATE TABLE Treatments (
+    TreatmentID INT PRIMARY KEY,
+    AppointmentID INT NOT NULL,
+    Diagnosis VARCHAR(100) NOT NULL,
+    Prescription VARCHAR(100) NOT NULL,
+    Cost DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (AppointmentID) REFERENCES Appointments(AppointmentID)
+);
+
+INSERT INTO Patients VALUES
+(1, 'Rahul', 'Male', 65, '9876543210'),
+(2, 'Priya', 'Female', 35, '9876543211'),
+(3, 'Amit', 'Male', 70, '9876543212'),
+(4, 'Sneha', 'Female', 25, '9876543213'),
+(5, 'Kiran', 'Male', 55, '9876543214');
+
+SELECT * FROM Patients;
+
+INSERT INTO Doctors VALUES
+(101, 'Dr. Arun', 'Cardiology', '9876500001'),
+(102, 'Dr. Meena', 'Dermatology', '9876500002'),
+(103, 'Dr. Ravi', 'Neurology', '9876500003'),
+(104, 'Dr. Priya', 'Cardiology', '9876500004');
+
+INSERT INTO Appointments VALUES
+(1, 1, 101, '2026-12-01', 'Completed'),
+(2, 2, 102, '2026-12-02', 'Pending'),
+(3, 3, 103, '2026-12-03', 'Completed'),
+(4, 4, 102, '2026-12-04', 'Pending'),
+(5, 5, 104, '2026-12-05', 'Completed');
+
+INSERT INTO Treatments VALUES
+(1, 1, 'Heart Disease', 'Medicine A', 5000.00),
+(2, 2, 'Skin Allergy', 'Medicine B', 1500.00),
+(3, 3, 'Migraine', 'Medicine C', 2000.00),
+(4, 5, 'Chest Pain', 'Medicine D', 3000.00);
+
+SELECT Name, Phone
+FROM Patients
+WHERE Age > 60;
+
+SELECT *
+FROM Doctors
+WHERE Specialty = 'Cardiology';
+
+SELECT *
+FROM Appointments
+WHERE Status = 'Pending';
+
+SELECT
+    Patients.Name AS PatientName,
+    Doctors.Name AS DoctorName,
+    Appointments.AppointmentDate
+FROM Appointments
+JOIN Patients ON Appointments.PatientID = Patients.PatientID
+JOIN Doctors ON Appointments.DoctorID = Doctors.DoctorID;
+
+SELECT
+    Doctors.Name AS DoctorName,
+    Doctors.Specialty,
+    COUNT(Appointments.AppointmentID) AS TotalAppointments
+FROM Doctors
+LEFT JOIN Appointments
+ON Doctors.DoctorID = Appointments.DoctorID
+GROUP BY Doctors.DoctorID, Doctors.Name, Doctors.Specialty;
+
+SELECT
+    Patients.Name AS PatientName,
+    Treatments.Prescription,
+    Treatments.Cost
+FROM Patients
+JOIN Appointments
+ON Patients.PatientID = Appointments.PatientID
+LEFT JOIN Treatments
+ON Appointments.AppointmentID = Treatments.AppointmentID;
+
+SELECT DISTINCT
+    Patients.Name
+FROM Patients
+JOIN Appointments
+ON Patients.PatientID = Appointments.PatientID
+JOIN Doctors
+ON Appointments.DoctorID = Doctors.DoctorID
+WHERE Doctors.Specialty = 'Dermatology';
+
+SELECT
+    Appointments.AppointmentID,
+    Patients.Name AS PatientName,
+    Doctors.Name AS DoctorName,
+    Treatments.Diagnosis,
+    Treatments.Cost
+FROM Appointments
+JOIN Patients
+ON Appointments.PatientID = Patients.PatientID
+JOIN Doctors
+ON Appointments.DoctorID = Doctors.DoctorID
+LEFT JOIN Treatments
+ON Appointments.AppointmentID = Treatments.AppointmentID;
+
+SELECT * FROM Patients;
+SELECT * FROM Doctors;
+SELECT * FROM Appointments;
+SELECT * FROM Treatments;
+
+DESCRIBE Patients;
+DESCRIBE Doctors;
+DESCRIBE Appointments;
+DESCRIBE Treatments;
+
+SHOW CREATE TABLE Patients;
+SHOW CREATE TABLE Doctors;
+SHOW CREATE TABLE Appointments;
+SHOW CREATE TABLE Treatments;
