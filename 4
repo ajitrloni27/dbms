@@ -1,0 +1,141 @@
+
+CREATE DATABASE EcommerceDB;
+
+USE EcommerceDB;
+
+CREATE TABLE Customers (
+    CustomerID INT PRIMARY KEY,
+    Name VARCHAR(50) NOT NULL,
+    City VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Products (
+    ProductID INT PRIMARY KEY,
+    ProductName VARCHAR(100) NOT NULL,
+    Category VARCHAR(50) NOT NULL,
+    Price DECIMAL(10,2) NOT NULL
+);
+
+CREATE TABLE Orders (
+    OrderID INT PRIMARY KEY,
+    CustomerID INT NOT NULL,
+    OrderDate DATE NOT NULL,
+    TotalAmount DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID)
+);
+
+CREATE TABLE OrderItems (
+    OrderItemID INT PRIMARY KEY,
+    OrderID INT NOT NULL,
+    ProductID INT NOT NULL,
+    Quantity INT NOT NULL,
+    UnitPrice DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
+);
+
+INSERT INTO Customers VALUES
+(1, 'Rahul', 'Mysuru'),
+(2, 'Priya', 'Bengaluru'),
+(3, 'Amit', 'Mandya'),
+(4, 'Sneha', 'Mangalore');
+
+INSERT INTO Products VALUES
+(101, 'Python Book', 'Books', 400.00),
+(102, 'Java Book', 'Books', 500.00),
+(103, 'Laptop', 'Electronics', 50000.00),
+(104, 'Mobile', 'Electronics', 20000.00);
+
+INSERT INTO Orders VALUES
+(1, 1, CURDATE() - INTERVAL 5 DAY, 1200.00),
+(2, 1, CURDATE() - INTERVAL 10 DAY, 800.00),
+(3, 2, CURDATE() - INTERVAL 3 DAY, 2500.00),
+(4, 3, '2026-01-10', 400.00);
+
+INSERT INTO OrderItems VALUES
+(1, 1, 101, 2, 400.00),
+(2, 1, 102, 1, 500.00),
+(3, 2, 103, 1, 50000.00),
+(4, 3, 104, 2, 20000.00);
+
+SELECT DISTINCT Customers.Name
+FROM Customers
+JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID
+WHERE Orders.TotalAmount > (
+    SELECT AVG(TotalAmount)
+    FROM Orders
+);
+
+SELECT ProductName
+FROM Products
+WHERE Price > (
+    SELECT MAX(Price)
+    FROM Products
+    WHERE Category = 'Books'
+);
+
+SELECT Name
+FROM Customers
+WHERE CustomerID NOT IN (
+    SELECT CustomerID FROM Orders
+);
+
+SELECT
+    Customers.Name,
+    COUNT(DISTINCT OrderItems.ProductID) AS TotalProducts
+FROM Customers
+JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID
+JOIN OrderItems
+ON Orders.OrderID = OrderItems.OrderID
+GROUP BY Customers.CustomerID, Customers.Name
+HAVING COUNT(DISTINCT OrderItems.ProductID) > 3;
+
+SELECT
+    Customers.Name AS CustomerName,
+    Products.ProductName,
+    SUM(OrderItems.Quantity) AS TotalQuantity
+FROM Customers
+JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID
+JOIN OrderItems
+ON Orders.OrderID = OrderItems.OrderID
+JOIN Products
+ON OrderItems.ProductID = Products.ProductID
+GROUP BY Customers.CustomerID, Customers.Name,
+         Products.ProductID, Products.ProductName
+HAVING SUM(OrderItems.Quantity) > 1;
+
+SELECT
+    Customers.Name AS CustomerName,
+    COUNT(Orders.OrderID) AS TotalOrders
+FROM Customers
+JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID
+WHERE Orders.OrderDate >= CURDATE() - INTERVAL 30 DAY
+AND Orders.OrderDate <= CURDATE()
+GROUP BY Customers.CustomerID, Customers.Name;
+
+SELECT
+    ProductName,
+    Category,
+    Price
+FROM Products P
+WHERE Price = (
+    SELECT MAX(Price)
+    FROM Products
+    WHERE Category = P.Category
+);
+
+SELECT Customers.Name
+FROM Customers
+JOIN Orders
+ON Customers.CustomerID = Orders.CustomerID
+GROUP BY Customers.CustomerID, Customers.Name
+HAVING MIN(Orders.TotalAmount) > 500;
+
+SELECT * FROM Customers;
+SELECT * FROM Products;
+SELECT * FROM Orders;
+SELECT * FROM OrderItems;
