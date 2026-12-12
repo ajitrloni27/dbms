@@ -1,0 +1,113 @@
+
+CREATE DATABASE UniversityDB;
+USE UniversityDB;
+
+CREATE TABLE Students (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Department VARCHAR(50)
+);
+
+CREATE TABLE Courses (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(50),
+    Credits INT
+);
+
+CREATE TABLE Enrollments (
+    EnrollmentID INT PRIMARY KEY,
+    StudentID INT,
+    CourseID INT,
+    Semester VARCHAR(20),
+    Grade DECIMAL(5,2),
+    FOREIGN KEY (StudentID) REFERENCES Students(StudentID),
+    FOREIGN KEY (CourseID) REFERENCES Courses(CourseID)
+);
+
+INSERT INTO Students VALUES
+(1, 'Rahul', 'CSE'),
+(2, 'Priya', 'ISE'),
+(3, 'Amit', 'ECE'),
+(4, 'Sneha', 'CSE');
+
+INSERT INTO Courses VALUES
+(101, 'DBMS', 4),
+(102, 'Python', 3),
+(103, 'Java', 4),
+(104, 'Mathematics', 3);
+
+INSERT INTO Enrollments VALUES
+(1, 1, 101, 'Semester 1', 85),
+(2, 1, 102, 'Semester 1', 90),
+(3, 2, 101, 'Semester 1', 75),
+(4, 3, 103, 'Semester 2', 65);
+
+SELECT * FROM Students;
+SELECT * FROM Courses;
+SELECT * FROM Enrollments;
+
+SELECT Department, COUNT(*) AS TotalStudents
+FROM Students
+GROUP BY Department;
+
+SELECT C.CourseName, AVG(E.Grade) AS AverageGrade
+FROM Courses C
+JOIN Enrollments E ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName;
+
+SELECT S.Name, COUNT(E.CourseID) AS TotalCourses
+FROM Students S
+LEFT JOIN Enrollments E ON S.StudentID = E.StudentID
+GROUP BY S.StudentID, S.Name;
+
+SELECT C.CourseName,
+       MAX(E.Grade) AS HighestGrade,
+       MIN(E.Grade) AS LowestGrade
+FROM Courses C
+JOIN Enrollments E ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName;
+
+SELECT C.CourseName,
+       COUNT(DISTINCT E.StudentID) AS TotalStudents
+FROM Courses C
+LEFT JOIN Enrollments E ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName;
+
+SELECT C.CourseName, AVG(E.Grade) AS AverageGrade
+FROM Courses C
+JOIN Enrollments E ON C.CourseID = E.CourseID
+GROUP BY C.CourseID, C.CourseName
+HAVING AVG(E.Grade) > 75;
+
+SELECT S.Name, COUNT(DISTINCT E.CourseID) AS TotalCourses
+FROM Students S
+JOIN Enrollments E ON S.StudentID = E.StudentID
+GROUP BY S.StudentID, S.Name
+HAVING COUNT(DISTINCT E.CourseID) > 5;
+
+SELECT Department, COUNT(*) AS TotalStudents
+FROM Students
+GROUP BY Department
+HAVING COUNT(*) > 100;
+
+SELECT C.CourseName,
+       COUNT(E.EnrollmentID) AS TotalEnrollments
+FROM Courses C
+JOIN Enrollments E ON C.CourseID = E.CourseID
+WHERE E.Semester = 'Semester 1'
+GROUP BY C.CourseID, C.CourseName
+HAVING COUNT(E.EnrollmentID) = (
+    SELECT MAX(CourseCount)
+    FROM (
+        SELECT COUNT(*) AS CourseCount
+        FROM Enrollments
+        WHERE Semester = 'Semester 1'
+        GROUP BY CourseID
+    ) AS Temp
+);
+
+SELECT S.Name, AVG(E.Grade) AS AverageGrade
+FROM Students S
+JOIN Enrollments E ON S.StudentID = E.StudentID
+GROUP BY S.StudentID, S.Name
+HAVING AVG(E.Grade) > 80;
