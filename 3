@@ -1,117 +1,129 @@
 
-CREATE DATABASE HospitalDB;
-USE HospitalDB;
+CREATE DATABASE EcommerceDB;
+USE EcommerceDB;
 
-CREATE TABLE Patients (
-    PatientID INT PRIMARY KEY,
+CREATE TABLE Customers (
+    CustomerID INT PRIMARY KEY,
     Name VARCHAR(50) NOT NULL,
-    Gender VARCHAR(10) NOT NULL,
-    Age INT NOT NULL,
-    Phone VARCHAR(15) NOT NULL
+    City VARCHAR(50) NOT NULL
 );
 
-CREATE TABLE Doctors (
-    DoctorID INT PRIMARY KEY,
-    Name VARCHAR(50) NOT NULL,
-    Specialty VARCHAR(50) NOT NULL,
-    Phone VARCHAR(15) NOT NULL
+
+CREATE TABLE Products (
+    ProductID INT PRIMARY KEY,
+    ProductName VARCHAR(100) NOT NULL,
+    Category VARCHAR(50) NOT NULL,
+    Price DECIMAL(10,2) NOT NULL
 );
 
-CREATE TABLE Appointments (
-    AppointmentID INT PRIMARY KEY,
-    PatientID INT NOT NULL,
-    DoctorID INT NOT NULL,
-    AppointmentDate DATE NOT NULL,
-    Status VARCHAR(30) NOT NULL,
-    FOREIGN KEY (PatientID) REFERENCES Patients(PatientID),
-    FOREIGN KEY (DoctorID) REFERENCES Doctors(DoctorID)
+
+CREATE TABLE Orders (
+    OrderID INT PRIMARY KEY,
+    CustomerID INT NOT NULL,
+    OrderDate DATE NOT NULL,
+    TotalAmount DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID)
 );
 
-CREATE TABLE Treatments (
-    TreatmentID INT PRIMARY KEY,
-    AppointmentID INT NOT NULL,
-    Diagnosis VARCHAR(100) NOT NULL,
-    Prescription VARCHAR(100) NOT NULL,
-    Cost DECIMAL(10,2) NOT NULL,
-    FOREIGN KEY (AppointmentID) REFERENCES Appointments(AppointmentID)
+
+CREATE TABLE OrderItems (
+    OrderItemID INT PRIMARY KEY,
+    OrderID INT NOT NULL,
+    ProductID INT NOT NULL,
+    Quantity INT NOT NULL,
+    UnitPrice DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (OrderID) REFERENCES Orders(OrderID),
+    FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
 );
 
-INSERT INTO Patients VALUES
-(1, 'Rahul', 'Male', 65, '9876543210'),
-(2, 'Priya', 'Female', 35, '9876543211'),
-(3, 'Amit', 'Male', 70, '9876543212'),
-(4, 'Sneha', 'Female', 25, '9876543213'),
-(5, 'Kiran', 'Male', 55, '9876543214');
 
-INSERT INTO Doctors VALUES
-(101, 'Dr. Arun', 'Cardiology', '9876500001'),
-(102, 'Dr. Meena', 'Dermatology', '9876500002'),
-(103, 'Dr. Ravi', 'Neurology', '9876500003'),
-(104, 'Dr. Priya', 'Cardiology', '9876500004');
-
-INSERT INTO Appointments VALUES
-(1, 1, 101, '2026-12-01', 'Completed'),
-(2, 2, 102, '2026-12-02', 'Pending'),
-(3, 3, 103, '2026-12-03', 'Completed'),
-(4, 4, 102, '2026-12-04', 'Pending'),
-(5, 5, 104, '2026-12-05', 'Completed');
-
-INSERT INTO Treatments VALUES
-(1, 1, 'Heart Disease', 'Medicine A', 5000.00),
-(2, 2, 'Skin Allergy', 'Medicine B', 1500.00),
-(3, 3, 'Migraine', 'Medicine C', 2000.00),
-(4, 5, 'Chest Pain', 'Medicine D', 3000.00);
-
-SELECT Name, Phone
-FROM Patients
-WHERE Age > 60;
-
-SELECT *
-FROM Doctors
-WHERE Specialty = 'Cardiology';
-
-SELECT *
-FROM Appointments
-WHERE Status = 'Pending';
+INSERT INTO Customers VALUES
+(1, 'Rahul', 'Mysuru'),
+(2, 'Priya', 'Bengaluru'),
+(3, 'Amit', 'Mandya'),
+(4, 'Sneha', 'Mangalore');
 
 
-SELECT P.Name, D.Name, A.AppointmentDate
-FROM Patients P
-JOIN Appointments A
-ON P.PatientID = A.PatientID
-JOIN Doctors D
-ON A.DoctorID = D.DoctorID;
+INSERT INTO Products VALUES
+(101, 'Python Book', 'Books', 400.00),
+(102, 'Java Book', 'Books', 500.00),
+(103, 'Laptop', 'Electronics', 50000.00),
+(104, 'Mobile', 'Electronics', 20000.00);
 
 
-SELECT D.Name, D.Specialty, COUNT(*) AS TotalAppointments
-FROM Doctors D
-JOIN Appointments A
-ON D.DoctorID = A.DoctorID
-GROUP BY D.DoctorID, D.Name, D.Specialty;
+INSERT INTO Orders VALUES
+(1, 1, CURDATE() - INTERVAL 5 DAY, 1200.00),
+(2, 1, CURDATE() - INTERVAL 10 DAY, 800.00),
+(3, 2, CURDATE() - INTERVAL 3 DAY, 2500.00),
+(4, 3, '2026-01-10', 400.00);
 
 
-SELECT P.Name, T.Prescription, T.Cost
-FROM Patients P
-JOIN Appointments A
-ON P.PatientID = A.PatientID
-LEFT JOIN Treatments T
-ON A.AppointmentID = T.AppointmentID;
+INSERT INTO OrderItems VALUES
+(1, 1, 101, 2, 400.00),
+(2, 1, 102, 1, 500.00),
+(3, 2, 103, 1, 50000.00),
+(4, 3, 104, 2, 20000.00);
 
 
-SELECT P.Name
-FROM Patients P
-JOIN Appointments A
-ON P.PatientID = A.PatientID
-JOIN Doctors D
-ON A.DoctorID = D.DoctorID
-WHERE D.Specialty = 'Dermatology';
+SELECT C.Name , O.TotalAmount
+FROM Customers C
+JOIN Orders O
+ON C.CustomerID = O.CustomerID
+WHERE O.TotalAmount > 
+(
+    SELECT AVG(TotalAmount)
+    FROM Orders
+);
 
-SELECT P.Name, D.Name, T.Diagnosis, T.Cost
-FROM Patients P
-JOIN Appointments A
-ON P.PatientID = A.PatientID
-JOIN Doctors D
-ON A.DoctorID = D.DoctorID
-LEFT JOIN Treatments T
-ON A.AppointmentID = T.AppointmentID;
+SELECT ProductName
+FROM Products
+WHERE Price > (
+    SELECT MAX(Price)
+    FROM Products
+    WHERE Category = 'Books'
+);
+
+SELECT C.Name
+FROM Customers C
+LEFT JOIN Orders O
+ON C.CustomerID = O.CustomerID
+WHERE O.OrderID IS NULL;
+
+SELECT C.Name
+FROM Customers C
+JOIN Orders O
+ON C.CustomerID = O.CustomerID
+JOIN OrderItems I
+ON O.OrderID = I.OrderID
+GROUP BY  C.Name
+HAVING COUNT(*) > 3;
+
+SELECT P.ProductName
+FROM Products P
+JOIN OrderItems I
+ON P.ProductID = I.ProductID
+JOIN Orders O
+ON I.OrderID = O.OrderID
+GROUP BY P.ProductName
+HAVING COUNT(*) > 1;
+
+SELECT CustomerID, COUNT(*) AS TotalOrders
+FROM Orders
+WHERE OrderDate >= CURDATE() - INTERVAL 30 DAY
+GROUP BY CustomerID;
+
+SELECT Category, MAX(Price) AS HighestPrice
+FROM Products
+GROUP BY Category;
+
+SELECT CustomerID
+FROM Orders
+GROUP BY CustomerID
+HAVING MIN(TotalAmount) > 500;
+
+
+SELECT * FROM Customers;
+SELECT * FROM Products;
+SELECT * FROM Orders;
+SELECT * FROM OrderItems;
 
