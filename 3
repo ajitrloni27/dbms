@@ -1,6 +1,5 @@
 
 CREATE DATABASE HospitalDB;
-
 USE HospitalDB;
 
 CREATE TABLE Patients (
@@ -44,8 +43,6 @@ INSERT INTO Patients VALUES
 (4, 'Sneha', 'Female', 25, '9876543213'),
 (5, 'Kiran', 'Male', 55, '9876543214');
 
-SELECT * FROM Patients;
-
 INSERT INTO Doctors VALUES
 (101, 'Dr. Arun', 'Cardiology', '9876500001'),
 (102, 'Dr. Meena', 'Dermatology', '9876500002'),
@@ -77,67 +74,44 @@ SELECT *
 FROM Appointments
 WHERE Status = 'Pending';
 
-SELECT
-    Patients.Name AS PatientName,
-    Doctors.Name AS DoctorName,
-    Appointments.AppointmentDate
-FROM Appointments
-JOIN Patients ON Appointments.PatientID = Patients.PatientID
-JOIN Doctors ON Appointments.DoctorID = Doctors.DoctorID;
 
-SELECT
-    Doctors.Name AS DoctorName,
-    Doctors.Specialty,
-    COUNT(Appointments.AppointmentID) AS TotalAppointments
-FROM Doctors
-LEFT JOIN Appointments
-ON Doctors.DoctorID = Appointments.DoctorID
-GROUP BY Doctors.DoctorID, Doctors.Name, Doctors.Specialty;
+SELECT P.Name, D.Name, A.AppointmentDate
+FROM Patients P
+JOIN Appointments A
+ON P.PatientID = A.PatientID
+JOIN Doctors D
+ON A.DoctorID = D.DoctorID;
 
-SELECT
-    Patients.Name AS PatientName,
-    Treatments.Prescription,
-    Treatments.Cost
-FROM Patients
-JOIN Appointments
-ON Patients.PatientID = Appointments.PatientID
-LEFT JOIN Treatments
-ON Appointments.AppointmentID = Treatments.AppointmentID;
 
-SELECT DISTINCT
-    Patients.Name
-FROM Patients
-JOIN Appointments
-ON Patients.PatientID = Appointments.PatientID
-JOIN Doctors
-ON Appointments.DoctorID = Doctors.DoctorID
-WHERE Doctors.Specialty = 'Dermatology';
+SELECT D.Name, D.Specialty, COUNT(*) AS TotalAppointments
+FROM Doctors D
+JOIN Appointments A
+ON D.DoctorID = A.DoctorID
+GROUP BY D.DoctorID, D.Name, D.Specialty;
 
-SELECT
-    Appointments.AppointmentID,
-    Patients.Name AS PatientName,
-    Doctors.Name AS DoctorName,
-    Treatments.Diagnosis,
-    Treatments.Cost
-FROM Appointments
-JOIN Patients
-ON Appointments.PatientID = Patients.PatientID
-JOIN Doctors
-ON Appointments.DoctorID = Doctors.DoctorID
-LEFT JOIN Treatments
-ON Appointments.AppointmentID = Treatments.AppointmentID;
 
-SELECT * FROM Patients;
-SELECT * FROM Doctors;
-SELECT * FROM Appointments;
-SELECT * FROM Treatments;
+SELECT P.Name, T.Prescription, T.Cost
+FROM Patients P
+JOIN Appointments A
+ON P.PatientID = A.PatientID
+LEFT JOIN Treatments T
+ON A.AppointmentID = T.AppointmentID;
 
-DESCRIBE Patients;
-DESCRIBE Doctors;
-DESCRIBE Appointments;
-DESCRIBE Treatments;
 
-SHOW CREATE TABLE Patients;
-SHOW CREATE TABLE Doctors;
-SHOW CREATE TABLE Appointments;
-SHOW CREATE TABLE Treatments;
+SELECT P.Name
+FROM Patients P
+JOIN Appointments A
+ON P.PatientID = A.PatientID
+JOIN Doctors D
+ON A.DoctorID = D.DoctorID
+WHERE D.Specialty = 'Dermatology';
+
+SELECT P.Name, D.Name, T.Diagnosis, T.Cost
+FROM Patients P
+JOIN Appointments A
+ON P.PatientID = A.PatientID
+JOIN Doctors D
+ON A.DoctorID = D.DoctorID
+LEFT JOIN Treatments T
+ON A.AppointmentID = T.AppointmentID;
+
