@@ -8,14 +8,12 @@ CREATE TABLE Customers (
     City VARCHAR(50) NOT NULL
 );
 
-
 CREATE TABLE Products (
     ProductID INT PRIMARY KEY,
     ProductName VARCHAR(100) NOT NULL,
     Category VARCHAR(50) NOT NULL,
     Price DECIMAL(10,2) NOT NULL
 );
-
 
 CREATE TABLE Orders (
     OrderID INT PRIMARY KEY,
@@ -24,7 +22,6 @@ CREATE TABLE Orders (
     TotalAmount DECIMAL(10,2) NOT NULL,
     FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID)
 );
-
 
 CREATE TABLE OrderItems (
     OrderItemID INT PRIMARY KEY,
@@ -36,13 +33,11 @@ CREATE TABLE OrderItems (
     FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
 );
 
-
 INSERT INTO Customers VALUES
 (1, 'Rahul', 'Mysuru'),
 (2, 'Priya', 'Bengaluru'),
 (3, 'Amit', 'Mandya'),
 (4, 'Sneha', 'Mangalore');
-
 
 INSERT INTO Products VALUES
 (101, 'Python Book', 'Books', 400.00),
@@ -50,26 +45,24 @@ INSERT INTO Products VALUES
 (103, 'Laptop', 'Electronics', 50000.00),
 (104, 'Mobile', 'Electronics', 20000.00);
 
-
-INSERT INTO Orders VALUES
-(1, 1, CURDATE() - INTERVAL 5 DAY, 1200.00),
-(2, 1, CURDATE() - INTERVAL 10 DAY, 800.00),
-(3, 2, CURDATE() - INTERVAL 3 DAY, 2500.00),
-(4, 3, '2026-01-10', 400.00);
-
+INSERT INTO Orders 
+VALUES
+(5, 1, '2026-12-08', 1200.00),
+(6, 1, '2026-12-03', 800.00),
+(7, 2, '2026-12-10', 2500.00),
+(8, 3, '2026-01-10', 400.00);
 
 INSERT INTO OrderItems VALUES
-(1, 1, 101, 2, 400.00),
-(2, 1, 102, 1, 500.00),
-(3, 2, 103, 1, 50000.00),
-(4, 3, 104, 2, 20000.00);
+(1, 5, 101, 2, 400.00),
+(2, 5, 102, 1, 500.00),
+(3, 6, 103, 1, 50000.00),
+(4, 7, 104, 2, 20000.00);
 
-
-SELECT C.Name , O.TotalAmount
+SELECT C.Name
 FROM Customers C
 JOIN Orders O
 ON C.CustomerID = O.CustomerID
-WHERE O.TotalAmount > 
+WHERE O.TotalAmount >
 (
     SELECT AVG(TotalAmount)
     FROM Orders
@@ -95,7 +88,7 @@ JOIN Orders O
 ON C.CustomerID = O.CustomerID
 JOIN OrderItems I
 ON O.OrderID = I.OrderID
-GROUP BY  C.Name
+GROUP BY C.Name
 HAVING COUNT(*) > 3;
 
 SELECT P.ProductName
@@ -116,14 +109,14 @@ SELECT Category, MAX(Price) AS HighestPrice
 FROM Products
 GROUP BY Category;
 
-SELECT CustomerID
-FROM Orders
-GROUP BY CustomerID
-HAVING MIN(TotalAmount) > 500;
-
+SELECT C.Name
+FROM Customers C
+JOIN Orders O
+ON C.CustomerID = O.CustomerID
+GROUP BY C.CustomerID, C.Name
+HAVING MIN(O.TotalAmount) > 500;
 
 SELECT * FROM Customers;
 SELECT * FROM Products;
 SELECT * FROM Orders;
 SELECT * FROM OrderItems;
-
